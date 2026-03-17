@@ -12,7 +12,6 @@
 		16E3E65379786C14C66F45BD /* KeychainService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9C66AD6C57AF3DE12B01605 /* KeychainService.swift */; };
 		4227FFF02770F59290A06D2A /* SessionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 288BD5B0480B7423253A5CE8 /* SessionManager.swift */; };
 		51B6BD5986451D964B2DA0DB /* StatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5089F78AC339076D1730BC67 /* StatusView.swift */; };
-		5335A8EDB790673388CC6E50 /* TTSStreamer.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBE8F003CFE15227E5DABF85 /* TTSStreamer.swift */; };
 		5F009C7E37CBC4DA551334B6 /* CameraView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2A24666B0B1EAD1AA38DABA /* CameraView.swift */; };
 		63C07EC6D726FF54C88060A3 /* AppGroupStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E01953765CE107C5B47F2E6 /* AppGroupStorage.swift */; };
 		6429B27A35BCB04BCFF1C20C /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 614D168C6A8947F6D415B3F5 /* AppTheme.swift */; };
@@ -23,6 +22,7 @@
 		7BE228AD20A31446049CCE45 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 881DCBFC10864FC9DF3463B9 /* Assets.xcassets */; };
 		8467F4AAFD361575F2CC6011 /* OpenClawApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB3EEE22373A1551CEB5C926 /* OpenClawApp.swift */; };
 		869174A769FC9DADB56373F0 /* SecurityAuditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F3ACD0DD3B9886DB33F20A2 /* SecurityAuditor.swift */; };
+		8E826B5559493142C5ADB361 /* AppLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68CC73FE3B787F3E40EFB9D1 /* AppLog.swift */; };
 		951CC5C28C31919479C8F1CD /* ChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B1CDE195ED55970BF34439B /* ChatView.swift */; };
 		A35926011A7760DA183B1C4D /* GatewayClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 461C4E0E7CF3784050E5D8FD /* GatewayClient.swift */; };
 		A575E5B30D45DCA76B92BA7F /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 302A5C900AC05AC60F123463 /* ShareViewController.swift */; };
@@ -74,6 +74,7 @@
 		614D168C6A8947F6D415B3F5 /* AppTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTheme.swift; sourceTree = "<group>"; };
 		64547CA3FAFD54D78B746F37 /* VoiceInput.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceInput.swift; sourceTree = "<group>"; };
 		66933A7255201986EC1352A6 /* Session.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Session.swift; sourceTree = "<group>"; };
+		68CC73FE3B787F3E40EFB9D1 /* AppLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLog.swift; sourceTree = "<group>"; };
 		7C5AEA37D55EF945E654F8A0 /* ShareExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ShareExtension.entitlements; sourceTree = "<group>"; };
 		881DCBFC10864FC9DF3463B9 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		916E33FD1B7D902AAF483D3A /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
@@ -83,7 +84,6 @@
 		C6CC7F2400EE2BF51BABAC63 /* SetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupView.swift; sourceTree = "<group>"; };
 		C8396373A25FC5B971350061 /* DeviceIdentity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceIdentity.swift; sourceTree = "<group>"; };
 		C83E3CF3006DB72980AC66C2 /* SecurityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecurityView.swift; sourceTree = "<group>"; };
-		CBE8F003CFE15227E5DABF85 /* TTSStreamer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TTSStreamer.swift; sourceTree = "<group>"; };
 		D2A24666B0B1EAD1AA38DABA /* CameraView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraView.swift; sourceTree = "<group>"; };
 		DB3EEE22373A1551CEB5C926 /* OpenClawApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenClawApp.swift; sourceTree = "<group>"; };
 		E1BC60D6EB42B680073D4D77 /* SessionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionsView.swift; sourceTree = "<group>"; };
@@ -131,6 +131,7 @@
 		59B4287A3C869F7C37ACD9CA /* Therin */ = {
 			isa = PBXGroup;
 			children = (
+				68CC73FE3B787F3E40EFB9D1 /* AppLog.swift */,
 				881DCBFC10864FC9DF3463B9 /* Assets.xcassets */,
 				DB3EEE22373A1551CEB5C926 /* OpenClawApp.swift */,
 				C774DEA65A80D3583B28C1E0 /* Models */,
@@ -150,7 +151,6 @@
 				F9C66AD6C57AF3DE12B01605 /* KeychainService.swift */,
 				5F3ACD0DD3B9886DB33F20A2 /* SecurityAuditor.swift */,
 				288BD5B0480B7423253A5CE8 /* SessionManager.swift */,
-				CBE8F003CFE15227E5DABF85 /* TTSStreamer.swift */,
 				64547CA3FAFD54D78B746F37 /* VoiceInput.swift */,
 			);
 			path = Services;
@@ -279,6 +279,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				63C07EC6D726FF54C88060A3 /* AppGroupStorage.swift in Sources */,
+				8E826B5559493142C5ADB361 /* AppLog.swift in Sources */,
 				6429B27A35BCB04BCFF1C20C /* AppTheme.swift in Sources */,
 				5F009C7E37CBC4DA551334B6 /* CameraView.swift in Sources */,
 				715E578D12EC8FC017F65A4F /* ChatMessage.swift in Sources */,
@@ -297,7 +298,6 @@
 				66B1A2F7FC369925E81793EE /* SettingsView.swift in Sources */,
 				0AB2892CA2A099C7D80E4440 /* SetupView.swift in Sources */,
 				51B6BD5986451D964B2DA0DB /* StatusView.swift in Sources */,
-				5335A8EDB790673388CC6E50 /* TTSStreamer.swift in Sources */,
 				0633210471A1438D5E293356 /* VoiceInput.swift in Sources */,
 				7831EE78DAB8CA8C536C969A /* VoiceView.swift in Sources */,
 				D7D94B3143D8F7A799D11665 /* iPadChatLayout.swift in Sources */,

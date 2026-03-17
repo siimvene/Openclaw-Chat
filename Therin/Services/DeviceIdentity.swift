@@ -25,7 +25,7 @@ class DeviceIdentity {
         let deleteQuery: [String: Any] = [kSecClass as String: kSecClassGenericPassword]
         SecItemDelete(deleteQuery as CFDictionary)
         UserDefaults.standard.set(true, forKey: installSentinelKey)
-        print("[DeviceIdentity] Fresh install detected — cleared stale Keychain entries")
+        AppLog.deviceIdentity.notice("Fresh install detected; cleared stale keychain entries")
     }
     
     /// Get or generate the device's Ed25519 private key
@@ -141,7 +141,7 @@ class DeviceIdentity {
         SecItemDelete(query as CFDictionary)
         let status = SecItemAdd(query as CFDictionary, nil)
         if status != errSecSuccess {
-            print("[DeviceIdentity] Failed to save private key: \(status)")
+            AppLog.deviceIdentity.error("Failed to save private key: \(status, privacy: .public)")
         }
     }
     

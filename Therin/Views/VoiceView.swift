@@ -3,7 +3,6 @@ import SwiftUI
 struct VoiceView: View {
     @EnvironmentObject var gateway: GatewayClient
     @StateObject private var voice = VoiceInput()
-    @StateObject private var ttsStreamer = TTSStreamer()
     @State private var voiceHistory: [VoiceExchange] = []
     @State private var isWaitingForResponse = false
     @State private var currentResponse = ""
@@ -23,8 +22,6 @@ struct VoiceView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbarContent }
             .onAppear {
-                // Set up auto-send callback for when voice auto-stops after silence
-                ttsStreamer.connect()
                 voice.onFinalTranscription = { text in
                     sendVoiceMessage(text)
                 }
@@ -268,15 +265,11 @@ struct VoiceView: View {
         
         currentResponse = ""
         
-        // Only speak if content is meaningful (more than just a few chars)
         let trimmed = content.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard trimmed.count > 3 else {
-            print("[Voice] Skipping TTS for very short response: \(trimmed)")
-            return
-        }
+        guard trimmed.count > 3 else { return }
         
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-            self.ttsStreamer.streamSpeech(content)
+            self.speakWithServerTTS(content)
         }
     }
     
@@ -285,12 +278,10 @@ struct VoiceView: View {
     private func speakWithServerTTS(_ content: String) {
         Task {
             if let audioData = await gateway.convertToSpeech(content) {
-                print("[VoiceView] Using server-side TTS")
                 await MainActor.run {
-                    voice.playServerAudio(audioData)
+                    voice.playServerAudio(audioData, fallbackText: content)
                 }
             } else {
-                print("[VoiceView] Falling back to local TTS")
                 await MainActor.run {
                     voice.speak(content)
                 }

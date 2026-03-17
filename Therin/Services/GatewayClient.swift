@@ -107,7 +107,7 @@ class GatewayClient: ObservableObject {
                 return json
             }
         } catch {
-            print("Health check failed: \(error)")
+            AppLog.gateway.error("Health check failed: \(error.localizedDescription, privacy: .public)")
         }
         return nil
     }
@@ -117,26 +117,20 @@ class GatewayClient: ObservableObject {
             return
         }
         
+        guard let normalizedURL = normalizedWebSocketURL(from: url) else {
+            lastError = "Invalid URL"
+            isConnecting = false
+            return
+        }
+
         self.token = token
-        self.gatewayURL = url
+        self.gatewayURL = normalizedURL.absoluteString
         self.lastError = nil
         self.statusText = "Connecting..."
         self.isConnecting = true
         self.shouldAutoReconnect = true
         self.connectStartedAt = Date()
         self.reconnectTask?.cancel()
-        
-        // Ensure wss:// prefix
-        var wsURL = url
-        if !wsURL.hasPrefix("ws://") && !wsURL.hasPrefix("wss://") {
-            wsURL = "wss://" + wsURL
-        }
-        
-        guard let url = URL(string: wsURL) else {
-            lastError = "Invalid URL"
-            isConnecting = false
-            return
-        }
         
         tearDownSocket()
         
@@ -161,9 +155,10 @@ class GatewayClient: ObservableObject {
         let session = URLSession(configuration: .default, delegate: delegate, delegateQueue: nil)
         urlSession = session
         
-        var request = URLRequest(url: url)
-        if let host = url.host {
-            request.setValue("https://\(host)", forHTTPHeaderField: "Origin")
+        var request = URLRequest(url: normalizedURL)
+        if let host = normalizedURL.host {
+            let originScheme = normalizedURL.scheme == "ws" ? "http" : "https"
+            request.setValue("\(originScheme)://\(host)", forHTTPHeaderField: "Origin")
         }
         webSocket = session.webSocketTask(with: request)
         webSocket?.resume()
@@ -227,7 +222,7 @@ class GatewayClient: ObservableObject {
         
         if let url = gatewayURL {
             statusText = "Reconnecting..."
-            print("[GW] Force reconnect: \(reason)")
+            AppLog.gateway.notice("Forcing reconnect: \(reason, privacy: .public)")
             connect(url: url, token: token)
         }
     }
@@ -540,10 +535,31 @@ class GatewayClient: ObservableObject {
         
         webSocket?.send(.string(text)) { error in
             if let error = error {
-                print("Send error: \(error)")
+                AppLog.gateway.error("WebSocket send failed: \(error.localizedDescription, privacy: .public)")
             }
             onError?(error)
         }
+    }
+
+    private func normalizedWebSocketURL(from rawURL: String) -> URL? {
+        var candidate = rawURL.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !candidate.hasPrefix("ws://") && !candidate.hasPrefix("wss://") {
+            candidate = "wss://" + candidate
+        }
+
+        guard var components = URLComponents(string: candidate) else { return nil }
+        if components.scheme == "ws",
+           let host = components.host,
+           !allowsCleartextWebSocket(for: host) {
+            components.scheme = "wss"
+        }
+
+        return components.url
+    }
+
+    private func allowsCleartextWebSocket(for host: String) -> Bool {
+        let normalizedHost = host.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        return normalizedHost == "localhost" || normalizedHost == "127.0.0.1" || normalizedHost == "::1"
     }
     
     private func sendToGateway(_ text: String, imageData: Data? = nil) {

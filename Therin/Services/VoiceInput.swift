@@ -188,21 +188,11 @@ class VoiceInput: ObservableObject {
     // MARK: - TTS
     
     func speak(_ text: String) {
-        // Skip empty or whitespace-only text
         var cleanText = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !cleanText.isEmpty else {
-            print("[Voice] Skipping empty text for TTS")
-            return
-        }
+        guard !cleanText.isEmpty else { return }
         
-        // Skip server-side media references (OpenClaw TTS audio files)
-        // Format: MEDIA:/path/to/file or similar
-        if cleanText.hasPrefix("MEDIA:") {
-            print("[Voice] Skipping server-side TTS media reference")
-            return
-        }
+        guard !cleanText.hasPrefix("MEDIA:") else { return }
         
-        // Strip any markdown or special formatting that TTS can't handle well
         cleanText = cleanText
             .replacingOccurrences(of: "```[^`]*```", with: " code block ", options: .regularExpression)
             .replacingOccurrences(of: "`[^`]+`", with: "", options: .regularExpression)
@@ -210,96 +200,78 @@ class VoiceInput: ObservableObject {
             .replacingOccurrences(of: "\\*([^*]+)\\*", with: "$1", options: .regularExpression)
             .replacingOccurrences(of: "#+\\s*", with: "", options: .regularExpression)
         
-        guard !cleanText.isEmpty else {
-            print("[Voice] Text became empty after cleaning")
-            return
-        }
+        guard !cleanText.isEmpty else { return }
         
-        // Stop recording while speaking
         if isRecording {
             stopRecordingInternal()
         }
         
-        // Stop any current speech
         if synthesizer.isSpeaking {
             synthesizer.stopSpeaking(at: .immediate)
         }
         
         let audioSession = AVAudioSession.sharedInstance()
         do {
-            // Use playAndRecord to allow smooth transition from recording
             try audioSession.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetoothA2DP])
             try audioSession.setActive(true, options: .notifyOthersOnDeactivation)
         } catch {
-            print("[Voice] TTS audio session error: \(error)")
+            AppLog.voice.error("Local TTS audio session error: \(error.localizedDescription, privacy: .public)")
             DispatchQueue.main.async {
                 self.errorMessage = "Audio error: \(error.localizedDescription)"
             }
             return
         }
         
-        // Try to use enhanced/premium voices (require download in iOS Settings > Accessibility > Spoken Content)
         let utterance = AVSpeechUtterance(string: cleanText)
         
-        // Priority: Premium > Enhanced > Compact voices
         let preferredVoices = [
-            "com.apple.voice.premium.en-US.Zoe",      // Premium (best quality)
+            "com.apple.voice.premium.en-US.Zoe",
             "com.apple.voice.premium.en-US.Evan",
-            "com.apple.voice.enhanced.en-US.Zoe",    // Enhanced (good quality)
+            "com.apple.voice.enhanced.en-US.Zoe",
             "com.apple.voice.enhanced.en-US.Evan",
             "com.apple.voice.enhanced.en-US.Samantha",
-            "com.apple.ttsbundle.siri_Nicky_en-US_compact",  // Siri voice
+            "com.apple.ttsbundle.siri_Nicky_en-US_compact",
             "com.apple.ttsbundle.siri_Aaron_en-US_compact",
-            "com.apple.voice.compact.en-US.Samantha" // Fallback compact
+            "com.apple.voice.compact.en-US.Samantha"
         ]
         
         var selectedVoice: AVSpeechSynthesisVoice?
         for voiceId in preferredVoices {
             if let voice = AVSpeechSynthesisVoice(identifier: voiceId) {
                 selectedVoice = voice
-                print("[Voice] Using voice: \(voiceId)")
                 break
             }
         }
         utterance.voice = selectedVoice ?? AVSpeechSynthesisVoice(language: "en-US")
         
-        utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 1.05  // Slightly faster
+        utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 1.05
         utterance.pitchMultiplier = 1.0
         utterance.volume = 1.0
         utterance.preUtteranceDelay = 0.05
         
         isSpeaking = true
-        print("[Voice] Starting TTS for: \(cleanText.prefix(50))...")
         
-        // Check if voices are available (simulator sometimes has none)
         let availableVoices = AVSpeechSynthesisVoice.speechVoices()
         if availableVoices.isEmpty {
-            print("[Voice] Warning: No TTS voices available (simulator issue)")
+            AppLog.voice.warning("No local TTS voices available")
         }
         
         synthesizer.speak(utterance)
-        
-        // Monitor when speaking ends using a timer to avoid view update conflicts
         monitorSpeechCompletion()
     }
     
     private func monitorSpeechCompletion() {
-        // Use Task with sleep to monitor speech completion
         Task { @MainActor in
-            // Wait a moment before starting to check
             try? await Task.sleep(nanoseconds: 100_000_000)
             
             while synthesizer.isSpeaking {
                 try? await Task.sleep(nanoseconds: 200_000_000)
             }
             
-            // Use asyncAfter to defer state update outside of any view update cycle
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
                 guard let self = self else { return }
                 self.isSpeaking = false
-                print("[Voice] TTS finished")
                 
-                // Resume recording in continuous mode
                 if self.isContinuousMode {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
                         self.startRecording()
@@ -310,6 +282,8 @@ class VoiceInput: ObservableObject {
     }
     
     func stopSpeaking() {
+        audioPlayer?.stop()
+        audioPlayer = nil
         synthesizer.stopSpeaking(at: .immediate)
         isSpeaking = false
     }
@@ -337,15 +311,12 @@ class VoiceInput: ObservableObject {
             Task { @MainActor in
                 guard let self = self, self.isRecording, !self.transcription.isEmpty else { return }
                 
-                // Auto-stop and submit after silence
                 let text = self.transcription
-                print("[Voice] Auto-stopping after silence, transcription: \(text.prefix(50))...")
                 
                 self.isStoppingManually = true
                 self.stopRecordingInternal()
                 self.isStoppingManually = false
                 
-                // Submit the transcription
                 self.onFinalTranscription?(text)
                 self.transcription = ""
             }
@@ -376,8 +347,7 @@ class VoiceInput: ObservableObject {
     
     private var audioPlayer: AVAudioPlayer?
     
-    /// Play audio data from server-side TTS
-    func playServerAudio(_ data: Data) {
+    func playServerAudio(_ data: Data, fallbackText: String? = nil) {
         if isRecording { stopRecordingInternal() }
         if synthesizer.isSpeaking { synthesizer.stopSpeaking(at: .immediate) }
         
@@ -386,7 +356,10 @@ class VoiceInput: ObservableObject {
             try audioSession.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetoothA2DP])
             try audioSession.setActive(true, options: .notifyOthersOnDeactivation)
         } catch {
-            print("[Voice] Server TTS audio session error: \(error)")
+            AppLog.voice.error("Server TTS audio session error: \(error.localizedDescription, privacy: .public)")
+            if let fallbackText {
+                speak(fallbackText)
+            }
             return
         }
         
@@ -394,11 +367,13 @@ class VoiceInput: ObservableObject {
             audioPlayer = try AVAudioPlayer(data: data)
             audioPlayer?.prepareToPlay()
             isSpeaking = true
-            print("[Voice] Playing server TTS audio")
             audioPlayer?.play()
             monitorAudioPlayback()
         } catch {
-            print("[Voice] Failed to play server audio: \(error)")
+            AppLog.voice.error("Server TTS playback failed: \(error.localizedDescription, privacy: .public)")
+            if let fallbackText {
+                speak(fallbackText)
+            }
         }
     }
     
@@ -409,7 +384,6 @@ class VoiceInput: ObservableObject {
             }
             isSpeaking = false
             audioPlayer = nil
-            print("[Voice] Server TTS finished")
         }
     }
 }

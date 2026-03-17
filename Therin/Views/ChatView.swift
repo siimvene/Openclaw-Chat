@@ -279,7 +279,7 @@ struct ChatView: View {
                 }
             }
         } catch {
-            print("[ChatView] Failed to load photo: \(error)")
+            AppLog.chat.error("Failed to load photo: \(error.localizedDescription, privacy: .public)")
         }
     }
     

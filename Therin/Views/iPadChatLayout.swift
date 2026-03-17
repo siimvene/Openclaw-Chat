@@ -681,7 +681,7 @@ struct iPadChatView: View {
                 }
             }
         } catch {
-            print("Failed to load image: \(error)")
+            AppLog.layout.error("Failed to load image: \(error.localizedDescription, privacy: .public)")
         }
     }
     

@@ -15,7 +15,6 @@ struct ContentView: View {
             } else {
                 ConnectingView()
                     .onAppear {
-                        print("[App] ConnectingView appeared, isConnecting=\(gateway.isConnecting), isConnected=\(gateway.isConnected)")
                         if !gateway.isConnecting && !gateway.isConnected {
                             let token = KeychainService.get(.gatewayToken) ?? gatewayToken
                             gateway.connect(url: gatewayURL, token: token)
